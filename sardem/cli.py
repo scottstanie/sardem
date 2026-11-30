@@ -168,7 +168,7 @@ def get_cli_args():
         choices=["int16", "float32", "uint8"],
         type=str.lower,
         default="float32",
-        help="Output data type (default %(default)s).",
+        help="Output data type (default %(default)s). NASA data is always int16.",
     )
     parser.add_argument(
         "--vrt-filename",
@@ -227,6 +227,10 @@ def cli():
         bbox = args.bbox
     else:
         bbox = None
+
+    # The NASA sources write a raw file with a .rsc sidecar, never a GeoTIFF
+    if args.data_source in ("NASA", "NASA_WATER"):
+        args.output_format = "ENVI"
 
     if not args.output:
         if args.data_source == "NASA_WATER":
