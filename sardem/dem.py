@@ -419,6 +419,21 @@ def main(
             "NASA data source only supports ENVI format. Ignoring output_format=%s",
             output_format,
         )
+    if data_source == "NASA":
+        # GDAL reads the raw output through its ROI_PAC driver, which takes a .dem
+        # file as int16. The upsampling and the conversion to ellipsoidal heights
+        # both go through GDAL, so any other type or name gives them wrong input.
+        if np.dtype(output_type.lower()) != np.int16:
+            logger.info("NASA DEMs are int16. Ignoring output_type=%s", output_type)
+            output_type = "int16"
+        if not keep_egm and not str(output_name).endswith(".dem"):
+            raise ValueError(
+                "The NASA output is a raw ROI_PAC file. Converting it to ellipsoidal"
+                " heights needs an output name that ends in .dem, got {!r}. Use a .dem"
+                " name, or keep_egm=True to keep the EGM96 heights.".format(
+                    str(output_name)
+                )
+            )
 
     # Check for dateline crossing
     bboxes = utils.check_dateline(bbox)
